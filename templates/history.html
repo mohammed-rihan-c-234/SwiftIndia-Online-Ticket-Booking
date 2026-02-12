@@ -1,0 +1,352 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    /* --- ANIMATIONS --- */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-ticket {
+        opacity: 0;
+        animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* --- PAGE CONTAINER --- */
+    .history-container {
+        max-width: 850px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 3rem;
+    }
+
+    .history-title {
+        font-size: 2.25rem;
+        font-weight: 800;
+        letter-spacing: -0.05em;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin: 0;
+    }
+
+    .history-title i {
+        color: #ea580c;
+    }
+
+    /* --- CLEAR LOGS BUTTON --- */
+    .clear-logs-btn {
+        background: #ffffff;
+        border: 2px solid #fee2e2;
+        color: #ef4444;
+        font-weight: 800;
+        font-size: 10px;
+        padding: 0.75rem 1.5rem;
+        border-radius: 1.25rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .clear-logs-btn:hover {
+        background-color: #fef2f2;
+        border-color: #fecaca;
+        transform: translateY(-2px);
+    }
+
+    /* --- TICKET CARD DESIGN --- */
+    .ticket-card {
+        background: #ffffff;
+        border: 1px solid #f1f5f9;
+        border-radius: 3rem;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.02);
+        transition: all 0.4s ease;
+        position: relative;
+    }
+
+    .ticket-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
+        border-color: rgba(234, 88, 12, 0.2);
+    }
+
+    .ticket-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 2rem;
+    }
+
+    .brand-info {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+    }
+
+    .icon-wrap {
+        width: 4rem;
+        height: 4rem;
+        background: #fff7ed;
+        color: #ea580c;
+        border-radius: 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .ticket-card:hover .icon-wrap {
+        background: #ea580c;
+        color: #ffffff;
+    }
+
+    .journey-main h2 {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #1e293b;
+        letter-spacing: -0.04em;
+        margin: 0;
+    }
+
+    .pnr-badge {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #94a3b8;
+        background: #f8fafc;
+        padding: 3px 10px;
+        border-radius: 6px;
+        display: inline-block;
+        margin-top: 0.5rem;
+    }
+
+    /* Passenger List in History */
+    .traveler-registry {
+        background-color: #f8fafc;
+        border-radius: 1.5rem;
+        padding: 1.25rem;
+        margin-bottom: 2rem;
+        border: 1px solid #f1f5f9;
+    }
+
+    .traveler-label {
+        font-size: 9px;
+        font-weight: 900;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 0.75rem;
+        display: block;
+    }
+
+    .traveler-names {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .traveler-pill {
+        font-size: 12px;
+        font-weight: 700;
+        color: #475569;
+        background: white;
+        padding: 4px 12px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+    }
+
+    /* Horizontal visualizer */
+    .schedule-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.5rem 2.5rem;
+        background: #ffffff;
+        border: 1px solid #f8fafc;
+        border-radius: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .node { text-align: center; min-width: 80px; }
+    .node .time { font-size: 1.25rem; font-weight: 800; color: #0f172a; margin: 0; }
+    .node .label { font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-top: 0.2rem; }
+
+    .track {
+        flex: 1;
+        height: 2px;
+        background: #e2e8f0;
+        margin: 0 1.5rem;
+        position: relative;
+    }
+
+    .duration-pill {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 9px;
+        font-weight: 900;
+        color: #ea580c;
+        background: #fff7ed;
+        padding: 2px 10px;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+
+    /* Footer Metadata */
+    .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        border-top: 1px solid #f1f5f9;
+        padding-top: 2rem;
+    }
+
+    .meta-item { text-align: center; }
+    .meta-item .lbl { display: block; font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .meta-item .val { display: block; font-size: 12px; font-weight: 700; color: #334155; }
+
+    /* Modal Styles */
+    #clearModal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.4);
+        backdrop-filter: blur(10px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-card {
+        background: #ffffff;
+        border-radius: 2.5rem;
+        padding: 3rem;
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.2);
+    }
+</style>
+
+<div class="history-container">
+    <header class="history-header">
+        <h1 class="history-title">
+            <i class="fas fa-history"></i> Your Passbook
+        </h1>
+        {% if history %}
+        <button class="clear-logs-btn" onclick="toggleModal(true)">
+            <i class="fas fa-trash-alt"></i> Clear Logs
+        </button>
+        {% endif %}
+    </header>
+
+    {% if history %}
+    <div class="history-list">
+        {% for b in history %}
+        <div class="ticket-card animate-ticket" style="--stagger: {{ forloop.counter }}; animation-delay: calc(var(--stagger) * 0.1s)">
+            <!-- Top Section -->
+            <div class="ticket-top">
+                <div class="brand-info">
+                    <div class="icon-wrap">
+                        <i class="fas {{ b.icon|default:'fa-ticket-alt' }}"></i>
+                    </div>
+                    <div class="journey-info">
+                        <h2>{{ b.from }} <i class="fas fa-arrow-right" style="font-size: 12px; color: #cbd5e1; margin: 0 8px;"></i> {{ b.to }}</h2>
+                        <span class="pnr-badge">PNR: {{ b.pnr }}</span>
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="background: #ecfdf5; color: #059669; font-size: 9px; font-weight: 800; padding: 0.4rem 1.25rem; border-radius: 2rem; text-transform: uppercase; border: 1px solid #d1fae5;">Confirmed</div>
+                    <p style="font-size: 1.75rem; font-weight: 800; color: #0f172a; margin-top: 0.5rem;">₹{{ b.price }}</p>
+                </div>
+            </div>
+
+            <!-- New Traveler Registry Section -->
+            <div class="traveler-registry">
+                <span class="traveler-label">Traveler(s) Registered</span>
+                <div class="traveler-names">
+                    {% for traveler in b.travelers %}
+                    <div class="traveler-pill">
+                        {{ traveler.name }} <span style="opacity: 0.5; margin-left: 4px;">({{ traveler.age }})</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Schedule Visual -->
+            <div class="schedule-bar">
+                <div class="node">
+                    <p class="time">{{ b.dep_time }}</p>
+                    <p class="label">Depart</p>
+                </div>
+                <div class="track">
+                    <div class="duration-pill">{{ b.duration_text }} Journey</div>
+                </div>
+                <div class="node">
+                    <p class="time">{{ b.arr_time }}</p>
+                    <p class="label">Arrive</p>
+                </div>
+            </div>
+
+            <!-- Meta Footer -->
+            <div class="meta-grid">
+                <div class="meta-item"><span class="lbl">Travel Date</span><span class="val">{{ b.date }}</span></div>
+                <div class="meta-item"><span class="lbl">Class</span><span class="val uppercase">{{ b.variant }}</span></div>
+                <div class="meta-item"><span class="lbl">Pax Count</span><span class="val">{{ b.passengers }} Adult(s)</span></div>
+                <div class="meta-item"><span class="lbl">Method</span><span class="val uppercase" style="color: #10b981;">{{ b.payment_method }}</span></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="background: #ffffff; border-radius: 4rem; padding: 10rem 2rem; text-align: center; border: 2px dashed #e2e8f0;">
+        <i class="fas fa-map-marked-alt" style="font-size: 5rem; color: #f1f5f9; margin-bottom: 2rem; display: block;"></i>
+        <h3 style="font-size: 2rem; font-weight: 800; color: #1e293b;">Passbook is empty</h3>
+        <p style="color: #94a3b8; font-weight: 500; margin-top: 0.75rem;">Your digital travel logs will appear here once you book a ticket.</p>
+        <a href="{% url 'index' %}" class="btn-orange" style="display: inline-block; margin-top: 3rem; padding: 1.25rem 4rem; border-radius: 1.5rem; color: white; text-decoration: none; font-weight: 800;">Plan a Trip</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Confirmation Modal -->
+<div id="clearModal">
+    <div class="modal-card">
+        <div style="width: 4rem; height: 4rem; background: #fef2f2; color: #ef4444; border-radius: 1.5rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 1.75rem;">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h3 style="font-size: 1.5rem; font-weight: 800; color: #0f172a; margin-bottom: 0.75rem;">Clear Passbook?</h3>
+        <p style="font-size: 0.875rem; color: #64748b; font-weight: 500; line-height: 1.6;">This will permanently delete all records from this session. This action cannot be undone.</p>
+        
+        <div style="display: flex; gap: 1rem; margin-top: 2.5rem;">
+            <button onclick="toggleModal(false)" style="flex: 1; padding: 1rem; border-radius: 1.25rem; border: 1px solid #e2e8f0; font-weight: 800; color: #64748b; background: white; cursor: pointer;">Cancel</button>
+            <form action="{% url 'clear_history' %}" method="POST" style="flex: 1;">
+                {% csrf_token %}
+                <button type="submit" style="width: 100%; padding: 1rem; border-radius: 1.25rem; background: #ef4444; color: white; border: none; font-weight: 800; cursor: pointer;">Clear All</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleModal(show) {
+        document.getElementById('clearModal').style.display = show ? 'flex' : 'none';
+    }
+</script>
+{% endblock %}

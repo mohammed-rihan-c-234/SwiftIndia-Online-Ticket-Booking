@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwiftRoute India | Travel Reimagined</title>
+    
+    <!-- Font Awesome for Transport Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Native CSS Styles -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        
+        /* Global Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #f8fafc; 
+            min-height: 100vh;
+            padding-bottom: 5rem;
+            overflow-x: hidden;
+            color: #0f172a;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* Container Logic */
+        .container-wide {
+            max-width: 1152px; /* 6xl */
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .container-main {
+            max-width: 1024px; /* 5xl */
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Navbar Styles */
+        .navbar-wrapper {
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .navbar-content {
+            height: 4rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #ea580c; /* orange-600 */
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.025em;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            padding: 0.5rem;
+            border-radius: 0.75rem;
+            color: #ffffff;
+            box-shadow: 0 10px 15px -3px rgba(255, 107, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-text-light {
+            color: #94a3b8; /* slate-400 */
+            font-weight: 300;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        @media (min-width: 640px) {
+            .nav-links { gap: 1.5rem; }
+        }
+
+        .nav-link {
+            color: #64748b; /* slate-500 */
+            font-weight: 700;
+            font-size: 0.875rem;
+            transition: color 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-link:hover {
+            color: #ea580c;
+        }
+
+        .nav-btn-passbook {
+            background-color: #0f172a; /* slate-900 */
+            color: #ffffff;
+            padding: 0.5rem 1.25rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.2);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-btn-passbook:hover {
+            background-color: #1e293b;
+            transform: translateY(-1px);
+        }
+
+        /* Utility Helpers */
+        .hidden-mobile { display: none; }
+        @media (min-width: 640px) { .hidden-mobile { display: inline; } }
+
+        /* Main Content Area */
+        .main-mt {
+            margin-top: 2rem;
+        }
+
+        /* Glassmorphism Classes for use in child templates */
+        .glass { 
+            background: rgba(255, 255, 255, 0.7); 
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4); 
+        }
+
+        /* Production UI Blocks used in templates */
+        .btn-orange { 
+            background: linear-gradient(135deg, #ff6b00 0%, #ff4d00 100%); 
+            transition: all 0.3s ease; 
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-orange:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 10px 20px -5px rgba(255, 77, 0, 0.4); 
+        }
+
+        /* Footer Styles */
+        .footer {
+            margin-top: 5rem;
+            border-top: 1px solid #e2e8f0;
+            padding: 2.5rem 0;
+            opacity: 0.4;
+            text-align: center;
+        }
+
+        .footer-icons {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+            filter: grayscale(100%);
+            color: #64748b;
+        }
+
+        .footer-text {
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: #64748b;
+        }
+
+        /* Scrollbar aesthetics */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body>
+    
+    <!-- Global Navigation -->
+    <header class="navbar-wrapper">
+        <div class="container-wide">
+            <div class="navbar-content">
+                <!-- Logo Area -->
+                <a href="{% url 'index' %}" class="navbar-logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-compass"></i>
+                    </div>
+                    <span>SwiftRoute <span class="logo-text-light">India</span></span>
+                </a>
+
+                <!-- Nav Links -->
+                <nav class="nav-links">
+                    <a href="{% url 'index' %}" class="nav-link">
+                        <i class="fas fa-search-location"></i>
+                        <span class="hidden-mobile">Book Trip</span>
+                    </a>
+                    <a href="{% url 'history' %}" class="nav-btn-passbook">
+                        <i class="fas fa-ticket-alt"></i>
+                        <span>Passbook</span>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container-main main-mt">
+        {% block content %}
+        <!-- Child templates will inject their content here -->
+        {% endblock %}
+    </main>
+
+    <!-- Global Footer Decor -->
+    <footer class="footer">
+        <div class="footer-icons">
+            <i class="fas fa-plane"></i>
+            <i class="fas fa-train"></i>
+            <i class="fas fa-bus"></i>
+        </div>
+        <p class="footer-text">SwiftRoute Logistics India • 2025</p>
+    </footer>
+
+</body>
+</html>

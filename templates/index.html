@@ -1,0 +1,319 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    /* --- PAGE ANIMATIONS --- */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-up {
+        animation: fadeInUp 0.7s ease forwards;
+    }
+
+    /* --- HERO SECTION --- */
+    .hero-section {
+        text-align: center;
+        margin: 3rem 0;
+    }
+
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 900;
+        letter-spacing: -0.06em;
+        color: #0f172a;
+        margin-bottom: 0.5rem;
+    }
+
+    .hero-subtitle {
+        color: #64748b;
+        font-weight: 500;
+        font-size: 1.125rem;
+    }
+
+    /* --- BOOKING CARD & FORM --- */
+    .booking-card {
+        max-width: 52rem;
+        margin: 0 auto;
+        padding: 3rem;
+        border-radius: 3rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
+    }
+
+    .transport-selector {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        padding: 0.5rem;
+        background-color: #f1f5f9;
+        border-radius: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .pref-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 1.25rem 0;
+        border-radius: 1.5rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: transparent;
+        color: #94a3b8;
+    }
+
+    .pref-btn.active {
+        background-color: #ffffff;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        color: #ea580c;
+        transform: scale(1.02);
+    }
+
+    .pref-btn i { font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .pref-btn span { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+    }
+
+    @media (min-width: 768px) {
+        .form-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .input-group {
+        position: relative;
+    }
+
+    .input-label {
+        position: absolute;
+        top: -0.75rem;
+        left: 1.25rem;
+        background-color: #ffffff;
+        padding: 0 0.5rem;
+        font-size: 10px;
+        font-weight: 900;
+        color: #ea580c;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        z-index: 10;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 1.5rem 1.25rem 1.5rem 3.5rem;
+        background-color: #ffffff;
+        border: 2px solid #f1f5f9;
+        border-radius: 1.75rem;
+        outline: none;
+        font-weight: 700;
+        font-size: 1rem;
+        color: #1e293b;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #ea580c;
+        box-shadow: 0 0 0 5px rgba(234, 88, 12, 0.05);
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 1.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #cbd5e1;
+        font-size: 1.25rem;
+    }
+
+    /* --- DYNAMIC PASSENGER LIST --- */
+    .passenger-section-header {
+        margin-top: 3rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f8fafc;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .passenger-section-header i { color: #ea580c; }
+    .passenger-section-header h3 { font-size: 1.25rem; font-weight: 800; color: #0f172a; }
+
+    #passenger_list_container {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .passenger-row {
+        background: #f8fafc;
+        padding: 2rem;
+        border-radius: 2rem;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        animation: fadeInUp 0.4s ease forwards;
+        border: 1px solid #f1f5f9;
+    }
+
+    @media (min-width: 640px) {
+        .passenger-row { grid-template-columns: 2fr 1fr; }
+    }
+
+    .passenger-row h4 {
+        grid-column: 1 / -1;
+        font-size: 11px;
+        font-weight: 900;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+    }
+
+    .submit-btn {
+        width: 100%;
+        margin-top: 3rem;
+        padding: 1.75rem;
+        border-radius: 1.75rem;
+        color: #ffffff;
+        font-weight: 900;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        box-shadow: 0 20px 40px -10px rgba(234, 88, 12, 0.3);
+    }
+</style>
+
+<div class="hero-section animate-up">
+    <h1 class="hero-title">India, Simplified.</h1>
+    <p class="hero-subtitle">Express bookings for your next sub-continent adventure.</p>
+</div>
+
+<div class="glass booking-card animate-up">
+    <form method="POST" action="{% url 'index' %}">
+        {% csrf_token %}
+        <input type="hidden" name="preferred" id="preferred_input" value="all">
+        
+        <!-- Transport Preference -->
+        <div class="transport-selector">
+            <button type="button" onclick="setPref('all')" class="pref-btn active" id="btn-all">
+                <i class="fas fa-layer-group"></i>
+                <span>All Modes</span>
+            </button>
+            <button type="button" onclick="setPref('plane')" class="pref-btn" id="btn-plane">
+                <i class="fas fa-plane"></i>
+                <span>Flight</span>
+            </button>
+            <button type="button" onclick="setPref('train')" class="pref-btn" id="btn-train">
+                <i class="fas fa-train"></i>
+                <span>Train</span>
+            </button>
+            <button type="button" onclick="setPref('bus')" class="pref-btn" id="btn-bus">
+                <i class="fas fa-bus"></i>
+                <span>Bus</span>
+            </button>
+        </div>
+
+        <!-- Base Journey Details -->
+        <div class="form-grid">
+            <div class="input-group">
+                <label class="input-label">Departure From</label>
+                <i class="fas fa-map-marker-alt input-icon"></i>
+                <select name="from" required class="form-control">
+                    <option value="">Select Origin City</option>
+                    {% for loc in locations %}
+                    <option value="{{ loc }}">{{ loc }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Arriving At</label>
+                <i class="fas fa-location-arrow input-icon"></i>
+                <select name="to" required class="form-control">
+                    <option value="">Select Destination City</option>
+                    {% for loc in locations %}
+                    <option value="{{ loc }}">{{ loc }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Travel Date</label>
+                <i class="fas fa-calendar-day input-icon"></i>
+                <input type="date" name="date" required min="{{ today }}" value="{{ today }}" class="form-control">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Count of Passengers</label>
+                <i class="fas fa-user-friends input-icon"></i>
+                <input type="number" id="passenger_count" name="passengers" value="1" min="1" max="6" class="form-control" oninput="updatePassengerFields()">
+            </div>
+        </div>
+
+        <!-- Dynamic Passenger Details (Appears at Bottom) -->
+        <div class="passenger-section-header">
+            <i class="fas fa-id-card"></i>
+            <h3>Traveler Details</h3>
+        </div>
+
+        <div id="passenger_list_container">
+            <!-- Dynamic Content via JavaScript -->
+        </div>
+
+        <button type="submit" class="btn-orange submit-btn">
+            <span>Find Best Routes</span>
+            <i class="fas fa-arrow-right"></i>
+        </button>
+    </form>
+</div>
+
+<script>
+    /**
+     * Toggles transport preference and updates UI.
+     */
+    function setPref(val) {
+        document.getElementById('preferred_input').value = val;
+        document.querySelectorAll('.pref-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById('btn-' + val).classList.add('active');
+    }
+
+    /**
+     * Generates Name and Age fields for each passenger based on selection.
+     */
+    function updatePassengerFields() {
+        const count = parseInt(document.getElementById('passenger_count').value) || 1;
+        const container = document.getElementById('passenger_list_container');
+        
+        // Prevent clearing if the count hasn't actually changed to avoid losing typed data
+        // but for this simple version, we clear and redraw.
+        container.innerHTML = '';
+
+        for (let i = 1; i <= count; i++) {
+            const row = document.createElement('div');
+            row.className = 'passenger-row';
+            row.innerHTML = `
+                <h4>Passenger ${i} ${i === 1 ? '(Primary)' : ''}</h4>
+                <div class="input-group">
+                    <label class="input-label">Full Name</label>
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" name="p_names" placeholder="As per Identity Card" required class="form-control">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Age</label>
+                    <i class="fas fa-id-badge input-icon"></i>
+                    <input type="number" name="p_ages" placeholder="Age" min="1" max="110" required class="form-control">
+                </div>
+            `;
+            container.appendChild(row);
+        }
+    }
+
+    // Initialize the primary passenger field on load
+    window.onload = updatePassengerFields;
+</script>
+{% endblock %}

@@ -1,0 +1,328 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    /* --- PAGE ANIMATIONS --- */
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .payment-container {
+        max-width: 950px;
+        margin: 2rem auto;
+        animation: slideInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* --- SPLIT SCREEN CARD --- */
+    .payment-card {
+        display: grid;
+        grid-template-columns: 1fr;
+        background-color: #ffffff;
+        border-radius: 3rem;
+        overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+        border: 1px solid #f1f5f9;
+    }
+
+    @media (min-width: 1024px) {
+        .payment-card {
+            grid-template-columns: 1fr 1.3fr;
+        }
+    }
+
+    /* --- LEFT SIDEBAR (JOURNEY & PASSENGERS) --- */
+    .journey-sidebar {
+        background-color: #0f172a; /* slate-900 */
+        color: #ffffff;
+        padding: 3.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .brand-id {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 3rem;
+        opacity: 0.5;
+    }
+
+    .brand-id i { color: #f97316; }
+    .brand-id span { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2em; }
+
+    .summary-section h2 {
+        font-size: 2rem;
+        font-weight: 800;
+        letter-spacing: -0.05em;
+        margin-bottom: 0.5rem;
+    }
+
+    .summary-section h2 i {
+        color: #f97316;
+        margin: 0 0.5rem;
+        font-size: 1.25rem;
+    }
+
+    /* Passenger List Styling */
+    .passenger-list-area {
+        margin: 2rem 0;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 1.5rem;
+        padding: 1.5rem;
+    }
+
+    .list-label {
+        font-size: 9px;
+        font-weight: 900;
+        text-transform: uppercase;
+        color: #64748b;
+        letter-spacing: 0.1em;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .traveler-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .traveler-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .traveler-item i { color: #f97316; font-size: 0.875rem; }
+    .traveler-name { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+    .traveler-age { font-size: 0.75rem; color: #64748b; font-weight: 500; }
+
+    .price-summary-box {
+        background-color: rgba(249, 115, 22, 0.1);
+        border: 1px solid rgba(249, 115, 22, 0.2);
+        border-radius: 2rem;
+        padding: 2rem;
+        margin-top: 2rem;
+    }
+
+    .price-total {
+        font-size: 3rem;
+        font-weight: 900;
+        color: #f97316;
+        letter-spacing: -0.06em;
+    }
+
+    /* --- RIGHT SIDEBAR (PAYMENT) --- */
+    .payment-area {
+        padding: 4rem;
+        background-color: #ffffff;
+    }
+
+    .checkout-title { font-size: 1.75rem; font-weight: 900; color: #1e293b; margin-bottom: 2.5rem; }
+
+    .methods-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .method-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 1.5rem 1rem;
+        border: 2px solid #f1f5f9;
+        border-radius: 1.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: #94a3b8;
+    }
+
+    .method-card.active {
+        border-color: #ea580c;
+        background-color: #fff7ed;
+        color: #ea580c;
+        box-shadow: 0 10px 15px -3px rgba(234, 88, 12, 0.1);
+    }
+
+    .method-card i { font-size: 1.5rem; }
+    .method-card span { font-size: 10px; font-weight: 900; text-transform: uppercase; }
+
+    .input-box {
+        width: 100%;
+        padding: 1.5rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 1.5rem;
+        font-size: 1rem;
+        font-weight: 700;
+        outline: none;
+        background-color: #f8fafc;
+        margin-bottom: 1.5rem;
+    }
+
+    .cash-notice {
+        background-color: #fffbeb;
+        border: 1px solid #fef3c7;
+        padding: 1.5rem;
+        border-radius: 2rem;
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .cash-notice i { color: #d97706; font-size: 1.25rem; }
+    .cash-notice p { font-size: 0.875rem; color: #92400e; font-weight: 600; line-height: 1.5; margin: 0; }
+
+    .confirm-btn {
+        width: 100%;
+        margin-top: 2rem;
+        padding: 1.75rem;
+        border-radius: 1.75rem;
+        color: #ffffff;
+        font-weight: 900;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 20px 40px -10px rgba(234, 88, 12, 0.3);
+    }
+</style>
+
+<div class="payment-container">
+    <div class="payment-card">
+        <!-- Sidebar: Journey & Passenger Summary -->
+        <div class="journey-sidebar">
+            <div class="brand-id">
+                <i class="fas fa-compass"></i>
+                <span>SwiftRoute India</span>
+            </div>
+
+            <div class="summary-section">
+                <span class="list-label" style="color: #64748b;">Itinerary</span>
+                <h2>{{ query.from }} <i class="fas fa-arrow-right"></i> {{ query.to }}</h2>
+                <p style="color: #94a3b8; font-size: 0.875rem; font-weight: 500; margin-top: 0.5rem;">
+                    {{ query.date }} • <b>{{ selected.dep_time }} hrs</b>
+                </p>
+
+                <div class="passenger-list-area">
+                    <span class="list-label">Traveler(s) Details</span>
+                    {% for traveler in query.travelers %}
+                    <div class="traveler-item">
+                        <i class="fas fa-user"></i>
+                        <span class="traveler-name">{{ traveler.name }}</span>
+                        <span class="traveler-age">(Age: {{ traveler.age }})</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="price-summary-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <span style="font-size: 10px; font-weight: 900; text-transform: uppercase; color: #f97316;">{{ selected.variant }} {{ selected.label }}</span>
+                        <i class="fas {{ selected.icon }}" style="color: rgba(249, 115, 22, 0.5);"></i>
+                    </div>
+                    <div class="price-total"><span style="font-size: 1.5rem; vertical-align: super; margin-right: 4px;">₹</span>{{ total }}</div>
+                    <p style="font-size: 10px; color: #94a3b8; margin-top: 1rem; font-weight: 700;">Includes taxes & convenience fees</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Secure Checkout -->
+        <div class="payment-area">
+            <h2 class="checkout-title">Payment Method</h2>
+            
+            <form method="POST" action="{% url 'payment' %}?uid={{ selected.uid }}">
+                {% csrf_token %}
+                <input type="hidden" name="method" id="method_choice" value="UPI">
+                
+                <div class="methods-grid">
+                    <div onclick="selectMethod('UPI')" class="method-card active" id="m-UPI">
+                        <i class="fas fa-qrcode"></i>
+                        <span>UPI</span>
+                    </div>
+                    <div onclick="selectMethod('Card')" class="method-card" id="m-Card">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Card</span>
+                    </div>
+                    <div onclick="selectMethod('Cash')" class="method-card" id="m-Cash">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>Cash</span>
+                    </div>
+                </div>
+
+                <!-- UPI Fields -->
+                <div id="section-UPI">
+                    <div style="background: #f8fafc; border: 2px dashed #e2e8f0; border-radius: 2rem; padding: 2.5rem; text-align: center; margin-bottom: 2rem;">
+                        <i class="fas fa-mobile-alt" style="font-size: 3rem; color: #cbd5e1; margin-bottom: 1rem;"></i>
+                        <p style="font-size: 11px; font-weight: 900; color: #94a3b8; text-transform: uppercase;">Scan QR via GPay or PhonePe</p>
+                    </div>
+                    <input type="text" placeholder="Enter UPI ID (e.g. name@upi)" class="input-box">
+                </div>
+
+                <!-- Card Fields -->
+                <div id="section-Card" style="display: none;">
+                    <input type="text" placeholder="Card Number" class="input-box">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <input type="text" placeholder="MM / YY" class="input-box">
+                        <input type="password" placeholder="CVV" class="input-box">
+                    </div>
+                </div>
+
+                <!-- Cash Section -->
+                <div id="section-Cash" style="display: none;">
+                    <div class="cash-notice">
+                        <i class="fas fa-info-circle"></i>
+                        <p>
+                            <strong>Pay at Terminal:</strong> Complete your payment at the <b>{{ selected.hub }}</b> service desk at least 45 minutes before departure to collect your printed pass.
+                        </p>
+                    </div>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem; font-size: 10px; color: #cbd5e1; font-weight: 800; text-transform: uppercase;">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Bank-grade 256-bit encryption</span>
+                </div>
+
+                <button type="submit" class="btn-orange confirm-btn">
+                    <span id="btn-label">Confirm & Pay</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    /**
+     * Toggles visibility of payment sections and updates method choice.
+     */
+    function selectMethod(choice) {
+        document.getElementById('method_choice').value = choice;
+        
+        // UI Button States
+        document.querySelectorAll('.method-card').forEach(card => card.classList.remove('active'));
+        document.getElementById('m-' + choice).classList.add('active');
+        
+        // Section Visibility
+        document.getElementById('section-UPI').style.display = (choice === 'UPI') ? 'block' : 'none';
+        document.getElementById('section-Card').style.display = (choice === 'Card') ? 'block' : 'none';
+        document.getElementById('section-Cash').style.display = (choice === 'Cash') ? 'block' : 'none';
+        
+        // Button Label
+        const label = document.getElementById('btn-label');
+        if (choice === 'Cash') {
+            label.innerText = 'Reserve Seat';
+        } else if (choice === 'Card') {
+            label.innerText = 'Pay Securely';
+        } else {
+            label.innerText = 'Confirm & Pay';
+        }
+    }
+</script>
+{% endblock %}
